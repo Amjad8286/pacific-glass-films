@@ -1,0 +1,398 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /*
+   * Tone. A band sets data-tone="dark" (or "light" to switch back inside a dark
+   * one) and everything using text-tone-*, border-tone-line, .field or .choice
+   * reads correctly on it without a prop. Values come from tailwind.config.ts.
+   */
+  :root,
+  [data-tone="light"] {
+    --tone-heading: theme(colors.ink.DEFAULT);
+    --tone-body: theme(colors.ink.body);
+    --tone-muted: theme(colors.ink.muted);
+    --tone-accent: theme(colors.gold.deep);
+    --tone-line: theme(colors.paper.line);
+    --field-bg: #ffffff;
+    --field-border: theme(colors.paper.line);
+    --danger: #b42318;
+    --focus: theme(colors.gold.deep);
+  }
+  [data-tone="dark"] {
+    --tone-heading: theme(colors.ivory.DEFAULT);
+    --tone-body: theme(colors.ivory.body);
+    --tone-muted: theme(colors.ivory.muted);
+    --tone-accent: theme(colors.gold.light);
+    --tone-line: rgba(255, 255, 255, 0.1);
+    --field-bg: rgba(255, 255, 255, 0.06);
+    --field-border: rgba(255, 255, 255, 0.16);
+    --danger: #ffa8a8;
+    --focus: theme(colors.gold.light);
+  }
+  [data-tone] {
+    color: var(--tone-body);
+  }
+
+  :root {
+    /* Height of the fixed header at the top of the page; heroes pad by it. */
+    --header-h: 4rem;
+  }
+  @media (min-width: 1024px) {
+    :root {
+      --header-h: 5rem;
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Shows on overscroll — every page starts and ends on a dark band. */
+    background-color: theme(colors.ink.DEFAULT);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper font-body text-ink-body antialiased;
+  }
+  ::selection {
+    background: rgba(212, 166, 75, 0.35);
+    color: theme(colors.ink.DEFAULT);
+  }
+  [data-tone="dark"] ::selection {
+    color: theme(colors.ivory.DEFAULT);
+  }
+
+  /* One visible focus treatment for the whole site; its colour follows the tone. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* In-page anchors land clear of the fixed header. */
+  [id] {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@layer components {
+  /* ── Metal finishes, sampled from the logo ───────────────────────────── */
+  .gold-metal {
+    background-image: linear-gradient(135deg, #fcec94 0%, #e5bb5c 28%, #c9963e 55%, #f3d674 80%, #d4a64b 100%);
+  }
+  /* Gradient text is for DARK surfaces only — on light use text-gold-deep. */
+  .gold-text {
+    background-image: linear-gradient(180deg, #fcec94 0%, #f3d674 30%, #d4a64b 64%, #bd9748 84%, #e5bb5c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.06em;
+  }
+  .chrome-text {
+    background-image: linear-gradient(180deg, #ffffff 0%, #e7e7e7 42%, #a2a2a2 74%, #dadada 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.06em;
+  }
+  /* The flanking gold rules either side of GLASS FILMS in the logo. */
+  .hairline-gold {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(212, 166, 75, 0.6) 18%,
+      rgba(243, 214, 116, 0.95) 50%,
+      rgba(212, 166, 75, 0.6) 82%,
+      transparent
+    );
+  }
+
+  /* ── Type ────────────────────────────────────────────────────────────── */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 font-display text-[0.6875rem] font-semibold uppercase leading-none tracking-eyebrow text-tone-accent;
+  }
+  .eyebrow-rule {
+    @apply h-px w-7 shrink-0 bg-current opacity-60;
+  }
+  .display-1 {
+    @apply font-display text-[2.6rem] font-bold leading-[1.02] tracking-[-0.025em] text-tone-heading sm:text-[3.4rem] lg:text-[4.1rem];
+  }
+  .display-2 {
+    @apply font-display text-[2.25rem] font-bold leading-[1.06] tracking-[-0.022em] text-tone-heading sm:text-5xl lg:text-[3.4rem];
+  }
+  .heading-2 {
+    @apply font-display text-[2rem] font-bold leading-[1.1] tracking-[-0.02em] text-tone-heading sm:text-[2.5rem] lg:text-[2.75rem];
+  }
+  .heading-3 {
+    @apply font-display text-xl font-semibold leading-snug tracking-[-0.01em] text-tone-heading;
+  }
+  .lede {
+    @apply text-lg leading-relaxed text-tone-body sm:text-[1.1875rem];
+  }
+  .link-arrow {
+    @apply inline-flex items-center gap-2 font-display text-sm font-semibold text-tone-accent underline-offset-[6px] transition-colors hover:underline;
+  }
+
+  /* ── Buttons — one definition each, used by every CTA on the site ────── */
+  .btn {
+    @apply relative isolate inline-flex min-h-[3rem] select-none items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full px-6 py-3 font-display text-[0.9375rem] font-semibold tracking-[0.01em] transition duration-200 ease-out;
+  }
+  .btn-gold {
+    @apply btn gold-metal text-ink shadow-gold;
+    background-size: 180% 100%;
+    background-position: 0% 50%;
+  }
+  .btn-gold:hover {
+    @apply -translate-y-px shadow-gold-lg;
+    background-position: 100% 50%;
+  }
+  /* Light catching the edge of the button as the pointer arrives. */
+  .btn-gold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+    transform: translateX(-130%);
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .btn-gold:hover::after {
+    transform: translateX(130%);
+  }
+  .btn-ink {
+    @apply btn bg-ink text-ivory hover:bg-ink-raised;
+  }
+  .btn-ghost {
+    @apply btn border border-ink/15 bg-white/70 text-ink hover:border-gold-deep hover:text-gold-deep;
+  }
+  .btn-on-dark {
+    @apply btn border border-white/20 bg-white/[0.04] text-ivory backdrop-blur-sm hover:border-gold-light/70 hover:bg-white/[0.08] hover:text-gold-light;
+  }
+  .btn-sm {
+    @apply min-h-[2.5rem] px-4 py-2 text-sm;
+  }
+  .icon-btn {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-ivory transition-colors hover:border-gold-light/60 hover:text-gold-light;
+  }
+
+  /* ── Surfaces ────────────────────────────────────────────────────────── */
+  .card {
+    @apply relative overflow-hidden rounded-[1.25rem] border border-paper-line bg-white shadow-card;
+  }
+  .card-hover {
+    @apply transition duration-300 ease-out hover:-translate-y-1 hover:border-gold/60 hover:shadow-lift;
+  }
+  .card-dark {
+    @apply relative overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/[0.035];
+  }
+  /* Frosted dark glass for panels that sit over imagery. */
+  .glass-panel {
+    @apply rounded-[1.25rem] border border-white/[0.12];
+    background: rgba(12, 12, 14, 0.68);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 40px 90px -40px rgba(0, 0, 0, 0.85);
+  }
+  /* Warm and cool light falling on a dark band. Decorative only. */
+  .glow-field {
+    background-image:
+      radial-gradient(55% 60% at 8% 0%, rgba(212, 166, 75, 0.16), transparent 70%),
+      radial-gradient(45% 55% at 100% 100%, rgba(59, 128, 194, 0.13), transparent 70%);
+  }
+  /* Fine grain over dark bands, so large black areas read as a material. */
+  .grain {
+    @apply pointer-events-none absolute inset-0;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* A sweep of light across an image on hover — add to a positioned box. */
+  .glint::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.22) 50%, transparent 62%);
+    transform: translateX(-120%);
+    transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .group:hover .glint::after,
+  .glint:hover::after {
+    transform: translateX(120%);
+  }
+
+  /* ── Pills ───────────────────────────────────────────────────────────── */
+  .chip {
+    @apply inline-flex min-h-[2.5rem] items-center gap-2 rounded-full border border-tone-line px-4 py-2 text-sm font-medium text-tone-heading transition-colors;
+  }
+  a.chip:hover {
+    @apply border-gold text-tone-accent;
+  }
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-display text-[0.625rem] font-semibold uppercase leading-none tracking-[0.16em];
+  }
+
+  /* ── Navigation ──────────────────────────────────────────────────────── */
+  .nav-link {
+    @apply relative inline-flex h-10 items-center rounded-full px-3.5 font-display text-[0.875rem] font-medium text-ivory/75 transition-colors hover:text-ivory;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.875rem;
+    right: 0.875rem;
+    bottom: 0.3rem;
+    height: 1.5px;
+    background: linear-gradient(90deg, #f3d674, #d4a64b);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+  .nav-link[aria-current="page"] {
+    @apply text-gold-light;
+  }
+
+  /* ── Form controls ───────────────────────────────────────────────────── */
+  .field-label {
+    @apply mb-2 block font-display text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-tone-muted;
+  }
+  .field {
+    @apply block w-full rounded-xl px-4 py-3 text-[0.9375rem] transition-colors;
+    min-height: 3rem;
+    background: var(--field-bg);
+    border: 1px solid var(--field-border);
+    color: var(--tone-heading);
+  }
+  .field::placeholder {
+    color: var(--tone-muted);
+    opacity: 0.9;
+  }
+  .field:focus {
+    border-color: var(--focus);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+  /* A radio rendered as a pill: the input is visually hidden inside the label. */
+  .choice {
+    @apply inline-flex min-h-[2.75rem] cursor-pointer select-none items-center rounded-full px-4 py-2 text-sm font-medium transition;
+    background: var(--field-bg);
+    border: 1px solid var(--field-border);
+    color: var(--tone-heading);
+  }
+  .choice:hover {
+    border-color: var(--focus);
+  }
+  .choice:has(input:checked) {
+    @apply gold-metal border-transparent text-ink;
+  }
+  .choice:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* ── Data ────────────────────────────────────────────────────────────── */
+  .meter-fill {
+    transform: scaleX(var(--pct, 1));
+    transform-origin: left;
+  }
+  .step-num {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/40 font-mono text-[0.8125rem] font-medium text-tone-accent;
+  }
+  .faq-answer {
+    animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  /* ── Gallery grid ────────────────────────────────────────────────────── */
+  /* Each tile carries its packed area for 2, 3 and 4 columns (lib/bento.ts);
+     the breakpoints match the grid's grid-cols-2 / sm:3 / lg:4. */
+  .bento > [data-tile] {
+    grid-area: var(--area-2);
+  }
+  @media (min-width: theme("screens.sm")) {
+    .bento > [data-tile] {
+      grid-area: var(--area-3);
+    }
+  }
+  @media (min-width: theme("screens.lg")) {
+    .bento > [data-tile] {
+      grid-area: var(--area-4);
+    }
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .gold-text,
+  .chrome-text {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+/*
+ * Scroll reveal. RevealObserver adds .reveal-ready to <html> after hydration,
+ * marks whatever is already on screen as revealed, then reveals the rest as it
+ * scrolls in. Without JavaScript nothing is ever hidden. Put data-reveal on
+ * wrappers, not on interactive cards — it owns their opacity and transform.
+ */
+html.reveal-ready [data-reveal] {
+  transition:
+    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.reveal-ready [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  transform: translate3d(0, 1.25rem, 0);
+}
+html.reveal-ready [data-reveal] .meter-fill {
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s;
+}
+html.reveal-ready [data-reveal]:not([data-revealed]) .meter-fill {
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  html.reveal-ready [data-reveal]:not([data-revealed]) {
+    opacity: 1;
+    transform: none;
+  }
+  html.reveal-ready [data-reveal]:not([data-revealed]) .meter-fill {
+    transform: scaleX(var(--pct, 1));
+  }
+}
