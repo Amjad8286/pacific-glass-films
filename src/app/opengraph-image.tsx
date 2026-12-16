@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { lockup } from "@/assets/brand/lockup";
 import { site } from "@/lib/site";
 
 export const size = { width: 1200, height: 630 };
@@ -8,12 +7,11 @@ export const contentType = "image/png";
 
 // The logo's monogram and wordmark, cut from the supplied artwork by
 // scripts/build-brand-assets.py (transparent, made for a black ground). The
-// artwork's lower lines are left out: see LOCKUP_BOX in that script.
+// artwork's lower lines are left out: see LOCKUP_BOX in that script. It is
+// imported rather than read from disk: Cloudflare Workers have no filesystem,
+// and a failed read here takes down every page.
 const LOCKUP_W = 818;
 const LOCKUP_H = 545;
-const lockup = `data:image/png;base64,${readFileSync(
-  join(process.cwd(), "src/assets/brand/lockup.png"),
-).toString("base64")}`;
 
 const GOLD = "#F3D674";
 const IVORY = "#F5F2EB";

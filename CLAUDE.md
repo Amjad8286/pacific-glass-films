@@ -158,7 +158,9 @@ dense flow leaves a one-row hole beside wide tiles. `src/lib/bento.ts` packs the
 shown tiles for 2, 3 and 4 columns, and each tile carries the three
 `grid-area`s as `--area-2` / `--area-3` / `--area-4`, which `.bento` picks per
 breakpoint. Tile shape comes from each still's width ÷ height, read from the file
-header at build time (`src/lib/imageRatio.ts`). Change `COLUMNS` in the gallery,
+header at build time (`scripts/image-ratios.mjs`, inlined by `next.config.mjs`
+and read through `src/lib/imageRatio.ts`). The site runs on Cloudflare Workers,
+which have no filesystem: never `fs`-read a file from code under `src/`. Change `COLUMNS` in the gallery,
 its `grid-cols-*` classes and `.bento` together.
 
 ### Components (`src/components/`)
@@ -184,8 +186,8 @@ cards silently fall back to a generic icon, label or photo.
 **The logo is the supplied artwork, not a redrawing.** `src/assets/brand/logo-source.png`
 (on black) is the master, and `python3 scripts/build-brand-assets.py` (needs
 Pillow) derives everything from it: `pg-mark.webp` (the monogram `LogoMark`
-shows), `pg-letters.png`, `lockup.png` (monogram and wordmark, for the share
-card), `src/app/icon.png`, `src/app/apple-icon.png` and `public/favicon.ico`. To
+shows), `pg-letters.png`, `lockup.png` and `lockup.ts` (monogram and wordmark,
+and the same as a data URI, for the share card), `src/app/icon.png`, `src/app/apple-icon.png` and `public/favicon.ico`. To
 change the logo, replace the master and rerun the script; never edit an output by
 hand. The cut-outs are made by turning black into transparency, so they only
 work on dark grounds. Every derived asset leaves out the artwork's "Interior

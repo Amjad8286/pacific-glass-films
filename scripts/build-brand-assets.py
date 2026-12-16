@@ -15,6 +15,7 @@ Outputs (re-run after replacing the master; crop boxes below assume its layout):
   src/assets/brand/pg-mark.webp    PG monogram + skyline, transparent — header, footer
   src/assets/brand/pg-letters.png  PG letters only, transparent — app icons
   src/assets/brand/lockup.png      monogram + PACIFIC / GLASS FILMS, transparent — share card
+  src/assets/brand/lockup.ts       the same PNG as a data URI, imported by opengraph-image.tsx
   src/app/icon.png                 64x64 favicon (rounded black tile)
   src/app/apple-icon.png           180x180 home-screen icon (full-bleed black)
   public/favicon.ico               16/32/48 raster fallback
@@ -23,6 +24,7 @@ Requires Pillow with WebP support.
 """
 from __future__ import annotations
 
+import base64
 import colorsys
 from collections import deque
 from pathlib import Path
@@ -152,6 +154,15 @@ def tile(letters: Image.Image, size: int, pad: float, radius: float) -> Image.Im
     return out
 
 
+def write_lockup_module() -> None:
+    """Cloudflare Workers have no filesystem, so the share card imports the bytes."""
+    data = base64.b64encode((BRAND / "lockup.png").read_bytes()).decode()
+    (BRAND / "lockup.ts").write_text(
+        "// Generated from lockup.png by scripts/build-brand-assets.py. Do not edit.\n"
+        f'export const lockup = "data:image/png;base64,{data}";\n'
+    )
+
+
 def main() -> None:
     src = Image.open(MASTER).convert("RGB")
 
@@ -165,6 +176,7 @@ def main() -> None:
 
     lockup = trim(black_to_alpha(src.crop(LOCKUP_BOX)))
     lockup.save(BRAND / "lockup.png", optimize=True)
+    write_lockup_module()
 
     tile(letters, 64, pad=0.12, radius=0.22).save(ROOT / "src" / "app" / "icon.png", optimize=True)
     tile(letters, 180, pad=0.16, radius=0).convert("RGB").save(ROOT / "src" / "app" / "apple-icon.png", optimize=True)
